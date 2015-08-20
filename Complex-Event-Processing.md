@@ -14,6 +14,9 @@ Building...
    * Join
    * Daemon stream
 
+
+> **Last updated:** August 15th 2015
+
 # Tutorial - A heating control system
 
 To describe all the feature avaible on the end of august, we are going to take an example: an heating control system.
@@ -40,7 +43,7 @@ On the middle, we have a virtual sensor which combine the values from the person
 As we can see, the micro-controllers combine values received from different sensors, with sometimes the time window concept. There is no easy way to implement that with just state machine. Indeed, the developers must implement time window manually, use temporary values, use booleans to combine values. However, it already exists some technique to do this : complex event processing (CEP). To ease such development, in the HEADS project we are implementing a new approach which combine state machine and CEP, with resources constraints (device with a few KB of RAM and a few MHz of clock speed). We describe this method in the next section.
 
 ## How to implement this in ThingML
-All the code of this example can be find here. **TODO : add link**
+All the code of this example can be find here. **TODO : add 
 
 ### The heating sensor - on the top
 To declare a stream, two things should be specified: the input event (or source) and the output event. In ThingML, there is two keywords: **from** to declare the source and **action** to declare the output. Both must be in a **stream** declaration, in the same level as function declation : 
@@ -61,5 +64,55 @@ stream heatingSensor do
 end
 ```
 
-Any expression (complex arithmetic expression, function call, ...) can be added in this clause. If there is more than once parameter, the declarations are separated by a coma.
+Any expression (complex arithmetic expression, function call, ...) can be added in this clause. If there is more than once parameter, the declarations are separated by a coma. This clause is executed just before the action. In following paragraphs, we will see some operators. Thus, the select clause occurs after all of them. 
+
+
+### The windows-open detector (on the right) and the person-presence detector (on the left)
+Currently, two events can be joined to create a unique output. More than declare this two messages, the result message with its new parameters must be specified (on the below example, all the code after the arrow). Any expression can be added to compute the new parameter. FOr exemple, here we put a function call. 
+
+```
+stream windowOpenDetector do
+   from w : [ indoor : rcvPort?indoorTemp & outdoor : rcvPort?outdoorTemp -> windowOpen(complexAlgo(indoor.value,outdoor.value))]
+   select windowIsOpen: w.v
+   action sendPort!cepWindowOpen(windowIsOpen) 
+end
+```
+
+However, currently we can join only two events. So, for the person-presence detector, two streams have to be created, like in the below code:
+
+```
+stream joinTempHumidity do
+   from jTH : [ temp: rcvPort?indoorTemp & humi: rcvPort?humidity -> cepJTH(temp.v,humi.v) ]
+   select tempV : jTH.temp, humiV : jTH.humi
+   action sendPort!cepJTH(tempV,humiV)
+end
+
+stream personPresenseDetector do
+   from person : [ joinTH: rcvPort?cepJTH & light : rcvPort?light -> cepPerson(complexAlgo(joinTH.temp,joinTH.humi,light.v)) ]
+   select isPresent: person.v
+   action sendPort!cepPersonIsPresent(isPresent)
+end
+```
+
+**ATTENTION: ** the semantic of the join is the one of [ReactiveX](http://reactivex.io/documentation/operators/join.html). 
+It is not possible (currently) to customize the time in ThingML. Currently, you have to modify the generated source code. 
+
+### Merge multiple window-open detector
+We can imagine that there is a window-open detecting device on each window. But, in our example, if one window is open, it does'nt matter about which, we notify the system. To developp this, the ThingML language support the **merge** feature. The output event is sent as soon as one event of the source list is received. Contrary to the join feature, the merge feature support an "infinite" number of merged messages. **ATTENTION: ** However, all the messages must have the same footprint (i.e: same parameters type).
+
+Since the message parameters could have different name, we introduce a new syntax element: "#i", where i is the index of the parameter (we start to count at 0). The following code show how to merge three window-open detectors:
+
+```
+stream mergeWindowOpenDetector do
+    from merge: [ window1?cepWindowOpen | window2?cepWindowOpen | window3?cepWindowOpen -> cepWindowOpen(#0)]
+    select oneWindowOpen: merge.v
+    action room1!cepWindowOpen(oneWindowOpen)
+end
+```
+
+This syntax can be also used in the **select** clause. For example, here the select could be : `select oneWindowOpen: #0 `.
+
+### Operators
+In all the previous code, the output event is sent whatever is value. However, we can filter these messages to send only message that interested in the system. It can be done thanks to the **filter** operator. It needs one thing: a special "function" which take a message as parameter and return a boolean. We talk about **operator**. 
+
 
