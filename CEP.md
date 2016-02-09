@@ -1,7 +1,7 @@
 ## CEP
 
 ### Some constraints
-Currently, the language allow to do a few of features that are not supported by the compiler. You should respect all the constraintes below. We cannot guarantee the result (probably an exception will be thrown by the ThingML compiler) of a code that does not respect them.
+Currently, the language allow to do a few of features that are not supported by the compiler. You should respect all the constraints below. We cannot guarantee the result (probably an exception will be thrown by the ThingML compiler) of a code that does not respect them.
 
 Some of them could be managed by the compiler as a new feature in a future version.
 
@@ -28,22 +28,6 @@ The result message (the message wich is defined after the "->") and the output m
 ```
 stream incorrect do
   from mge : [ recvPort?m1 | recvPort?m2 -> m3()]
-  action sendPort!m4() 
-end
-```
-
-**StreamParamRef:** A stream parameter reference (#i, where i is the index of a message paramter) should be ONLY in a **select** clause or in the specification of source composition result message creation. Therefore, the following code is not correct:
-```
-function foo(param: Integer) do
-  var a : Integer = #1
-  [...]
-end
-```
-
-**Window operator:** a window operator must be the last operators of a source declaration. So, the following code is not correct:
-```
-stream incorrect do
-  from mge : [ recvPort?m1 | recvPort?m2 -> m3()]::lengthWindow(5)::filter(filterFunction(mge))
   action sendPort!m4() 
 end
 ```
