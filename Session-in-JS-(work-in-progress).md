@@ -1,4 +1,4 @@
-```
+```js
 var StateJS = require('state.js');
 var colors = require('colors/safe');
 //Trace function for TimerJS
