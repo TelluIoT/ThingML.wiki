@@ -1,4 +1,4 @@
-We should generate Message like this, to support string and binary (de)serialization. The default binary serialization should (hopefully) be compatible right away with C/Arduino serialization. Additional serialization plugins will add code in /*BINARY_LOAD*/ comment, and other similar comments. 
+We should generate Message like this, to support string and binary (de)serialization. The default binary serialization should (hopefully) be compatible right away with C/Arduino serialization. Additional serialization plugins will add code in `/*BINARY_LOAD*/` comment, and other similar comments. 
 
 ```java
 /**
