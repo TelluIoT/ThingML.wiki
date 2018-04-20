@@ -1,3 +1,3 @@
 * [[Home|Home]]
-* [[Implementing a ThingML Compiler|Implementing-a-ThingML-Compiler]]
-  * [[Compiler implementation gotchas!|Compiler-implementation-gotchas]]
+* [[Implementing a Compiler|Implementing-a-ThingML-Compiler]]
+  * [[Gotchas!|Compiler-implementation-gotchas]]
